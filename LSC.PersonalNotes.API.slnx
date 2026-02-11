@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="LSC.PersonalNotes.API/LSC.PersonalNotes.API.csproj" />
+  <Project Path="LSC.PersonalNotes.Application/LSC.PersonalNotes.Application.csproj" />
+  <Project Path="LSC.PersonalNotes.Domain/LSC.PersonalNotes.Domain.csproj" />
+  <Project Path="LSC.PersonalNotes.Infrastructure/LSC.PersonalNotes.Infrastructure.csproj" />
+</Solution>
