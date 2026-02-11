@@ -81,52 +81,52 @@ namespace LSC.PersonalNotes.API
                     });
                 });
 
-                #region AD B2C configuration
-                builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-                  .AddMicrosoftIdentityWebApi(options =>
-                  {
-                      builder.Configuration.Bind("AzureAd", options);
+                //#region AD B2C configuration
+                //builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                //  .AddMicrosoftIdentityWebApi(options =>
+                //  {
+                //      builder.Configuration.Bind("AzureAd", options);
 
-                      options.Events = new JwtBearerEvents
-                      {
+                //      options.Events = new JwtBearerEvents
+                //      {
 
-                          OnTokenValidated = context =>
-                          {
-                              var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                //          OnTokenValidated = context =>
+                //          {
+                //              var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
 
-                              // Access the scope claim (scp) directly
-                              var scopeClaim = context.Principal?.Claims.FirstOrDefault(c => c.Type == "scp")?.Value;
+                //              // Access the scope claim (scp) directly
+                //              var scopeClaim = context.Principal?.Claims.FirstOrDefault(c => c.Type == "scp")?.Value;
 
-                              if (scopeClaim != null)
-                              {
-                                  logger.LogInformation("Scope found in token: {Scope}", scopeClaim);
-                              }
-                              else
-                              {
-                                  logger.LogWarning("Scope claim not found in token.");
-                              }
+                //              if (scopeClaim != null)
+                //              {
+                //                  logger.LogInformation("Scope found in token: {Scope}", scopeClaim);
+                //              }
+                //              else
+                //              {
+                //                  logger.LogWarning("Scope claim not found in token.");
+                //              }
 
 
-                              return Task.CompletedTask;
-                          },
-                          OnAuthenticationFailed = context =>
-                          {
-                              var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
-                              logger.LogError("Authentication failed: {Message}", context.Exception.Message);
-                              return Task.CompletedTask;
-                          },
-                          OnChallenge = context =>
-                          {
-                              var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
-                              logger.LogError("Challenge error: {ErrorDescription}", context.ErrorDescription);
-                              return Task.CompletedTask;
-                          }
-                      };
-                  }, options => { builder.Configuration.Bind("AzureAd", options); });
+                //              return Task.CompletedTask;
+                //          },
+                //          OnAuthenticationFailed = context =>
+                //          {
+                //              var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                //              logger.LogError("Authentication failed: {Message}", context.Exception.Message);
+                //              return Task.CompletedTask;
+                //          },
+                //          OnChallenge = context =>
+                //          {
+                //              var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                //              logger.LogError("Challenge error: {ErrorDescription}", context.ErrorDescription);
+                //              return Task.CompletedTask;
+                //          }
+                //      };
+                //  }, options => { builder.Configuration.Bind("AzureAd", options); });
 
-                // The following flag can be used to get more descriptive errors in development environments
-                IdentityModelEventSource.ShowPII = true;
-                #endregion  AD B2C configuration
+                //// The following flag can be used to get more descriptive errors in development environments
+                //IdentityModelEventSource.ShowPII = true;
+                //#endregion  AD B2C configuration
 
 
                 var app = builder.Build();
