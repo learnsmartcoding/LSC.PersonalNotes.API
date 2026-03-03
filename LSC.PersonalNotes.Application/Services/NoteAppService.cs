@@ -106,9 +106,59 @@ namespace LSC.PersonalNotes.Application.Services
             return true;
         }
 
-       
+        // --------------------------
+        // UserProfile
+        // --------------------------
+        public async Task<IEnumerable<UserProfileDto>> GetUserProfilesAsync()
+        {
+            var users = await _repository.GetUserProfilesAsync();
+            return _mapper.Map<IEnumerable<UserProfileDto>>(users);
+        }
 
-       
+        public async Task<UserProfileDto?> GetUserProfileByIdAsync(int id)
+        {
+            var user = await _repository.GetUserProfileByIdAsync(id);
+            return user is null ? null : _mapper.Map<UserProfileDto>(user);
+        }
+
+        public async Task<UserProfileDto?> GetUserProfileByEmailIdAsync(string id)
+        {
+            var user = await _repository.GetUserProfileByEmailIdAsync(id);
+            return user is null ? null : _mapper.Map<UserProfileDto>(user);
+        }
+
+        public async Task<UserProfileDto> CreateUserProfileAsync(CreateUserProfileDto dto)
+        {
+            var entity = _mapper.Map<UserProfile>(dto);
+            var created = await _repository.CreateUserProfileAsync(entity);
+            return _mapper.Map<UserProfileDto>(created);
+        }
+
+        public async Task<bool> UpdateUserProfileAsync(int id, UpdateUserProfileDto dto)
+        {
+            var user = await _repository.GetUserProfileByIdAsync(id);
+            if (user == null) return false;
+
+            user.DisplayName = dto.DisplayName;
+            user.FirstName = dto.FirstName;
+            user.LastName = dto.LastName;
+            user.ProfileImageUrl = dto.ProfileImageUrl;
+
+            return await _repository.UpdateUserProfileAsync(user);
+        }
+
+        public async Task<bool> DeleteUserProfileAsync(int id)
+        {
+            var user = await _repository.GetUserProfileByIdAsync(id);
+            if (user == null) return false;
+            return await _repository.DeleteUserProfileAsync(id);
+        }
+
+        public async Task<List<CategoryDto>> GetCategoriesByUserAsync(int userId)
+        {
+            var categories = await _repository.GetCategoriesByUserAsync(userId);
+            return _mapper.Map<List<CategoryDto>>(categories);
+        }
     }
 
 }

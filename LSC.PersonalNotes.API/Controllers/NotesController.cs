@@ -3,35 +3,36 @@ using LSC.PersonalNotes.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Identity.Web.Resource;
 
 namespace LSC.PersonalNotes.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    //[Authorize]
+    [Authorize]
     public class NotesController : ControllerBase
     {
         private readonly INoteAppService _service;
+        private readonly IUserClaims userClaims;
 
-        public NotesController(INoteAppService service)
+        public NotesController(INoteAppService service, IUserClaims userClaims)
         {
             _service = service;
+            this.userClaims = userClaims;
         }
 
         [HttpGet("by-category/{categoryId}")]
         public async Task<IActionResult> GetNotesByCategory(int categoryId)
         {
-            var userId = 1; // For demo: normally read from Entra ID Access Token
+            var userId = await userClaims.GetUserUserIdAsync();
             var notes = await _service.GetNotesByCategoryAsync(categoryId, userId);
             return Ok(notes);
         }
 
-        [HttpGet("by-user/{userId}")]
+        [HttpGet("by-user/{userId}")]        
         public async Task<IActionResult> GetNotesByUser(int? userId)
         {
-            userId = 1; // For demo: normally read from Entra ID Access Token
-            await Task.Delay(2000);
-            
+            userId = await userClaims.GetUserUserIdAsync();            
             var notes = await _service.GetNotesByUserAsync(userId ?? 0);
             return Ok(notes);
         }
@@ -39,7 +40,7 @@ namespace LSC.PersonalNotes.API.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetNoteById(int id)
         {
-            var userId = 1; // For demo: normally read from Entra ID Access Token
+            var userId = await userClaims.GetUserUserIdAsync();
             var note = await _service.GetNoteByIdAsync(id); // you may also query with userid filter, its just a demo to understand many different ways
             if (note == null && note?.UserId!=userId) return NotFound();
 
@@ -50,7 +51,7 @@ namespace LSC.PersonalNotes.API.Controllers
         public async Task<IActionResult> CreateNote([FromBody] CreateNoteDto dto)
         {
             // For demo: normally read from Entra ID Access Token
-            int userId = 1;
+            int userId = await userClaims.GetUserUserIdAsync();
 
             var created = await _service.CreateNoteAsync(dto, userId);
             return CreatedAtAction(nameof(GetNoteById), new { id = created.Id }, created);

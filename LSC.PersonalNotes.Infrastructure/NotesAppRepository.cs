@@ -34,6 +34,39 @@ namespace LSC.PersonalNotes.Infrastructure
             return profile;
         }
 
+        public async Task<UserProfile?> GetUserProfileByIdAsync(int userId)
+        {
+            return await _context.UserProfiles.FindAsync(userId);
+        }
+
+        public async Task<UserProfile?> GetUserProfileByEmailIdAsync(string emailId)
+        {
+            var user = await _context.UserProfiles.FirstOrDefaultAsync(f => f.Email == emailId);
+            return user;
+        }
+
+        public async Task<List<UserProfile>> GetUserProfilesAsync()
+        {
+            return await _context.UserProfiles.ToListAsync();
+        }
+
+        public async Task<bool> UpdateUserProfileAsync(UserProfile profile)
+        {
+            _context.UserProfiles.Update(profile);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<bool> DeleteUserProfileAsync(int userId)
+        {
+            var entity = await _context.UserProfiles.FindAsync(userId);
+            if (entity != null)
+            {
+                _context.UserProfiles.Remove(entity);
+                return await _context.SaveChangesAsync() > 0;
+            }
+            return false;
+        }
+
         // --------------------------
         // Categories
         // --------------------------
@@ -51,6 +84,7 @@ namespace LSC.PersonalNotes.Infrastructure
             return await _context.Categories                
                 .ToListAsync();
         }
+     
 
         public async Task<Category?> GetCategoryByIdAsync(int id)
         {
@@ -130,5 +164,6 @@ namespace LSC.PersonalNotes.Infrastructure
             }
             return false;
         }
+
     }
 }
